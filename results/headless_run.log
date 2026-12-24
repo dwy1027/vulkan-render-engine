@@ -1,0 +1,6 @@
+[info] device: llvmpipe (LLVM 20.1.2, 256 bits) (llvmpipe) api 1.4.318
+[info] ray query: disabled
+[info] wrote /tmp/vre_golden/frame_0000.png (gpu 61.382 ms, software rasterizer timings are not representative)
+[info] wrote /tmp/vre_golden/frame_0001.png (gpu 17.479 ms, software rasterizer timings are not representative)
+[info] wrote /tmp/vre_golden/frame_0002.png (gpu 17.739 ms, software rasterizer timings are not representative)
+[info] wrote /tmp/vre_golden/frame_0003.png (gpu 16.318 ms, software rasterizer timings are not representative)

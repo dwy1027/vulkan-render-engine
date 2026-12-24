@@ -1,0 +1,4 @@
+[info] device: llvmpipe (LLVM 20.1.2, 256 bits) (llvmpipe) api 1.4.318
+[info] ray query: enabled
+[info] built TLAS with 26 instances
+[info] wrote /tmp/vre_rt/frame_0000.png (gpu 66.298 ms, software rasterizer timings are not representative)

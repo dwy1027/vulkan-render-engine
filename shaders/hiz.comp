@@ -1,0 +1,31 @@
+#version 460
+#extension GL_EXT_nonuniform_qualifier : require
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 1, binding = 0, r32f) uniform image2D uOut;
+layout(push_constant) uniform PC {
+  uint src_id;
+  uint src_mip;
+  uint dst_w;
+  uint dst_h;
+} pc;
+
+void main() {
+  uvec2 p = gl_GlobalInvocationID.xy;
+  if (p.x >= pc.dst_w || p.y >= pc.dst_h) return;
+  vec2 src_size = vec2(textureSize(sampler2D(uTextures[nonuniformEXT(pc.src_id)], uSampler), int(pc.src_mip)));
+  vec2 uv = (vec2(p) * 2.0 + 1.0) / (src_size);
+  // Max of 2x2 neighborhood
+  float d00 = textureLod(sampler2D(uTextures[nonuniformEXT(pc.src_id)], uSampler),
+                         (vec2(p * 2u) + vec2(0.5)) / src_size, float(pc.src_mip)).r;
+  float d10 = textureLod(sampler2D(uTextures[nonuniformEXT(pc.src_id)], uSampler),
+                         (vec2(p * 2u) + vec2(1.5, 0.5)) / src_size, float(pc.src_mip)).r;
+  float d01 = textureLod(sampler2D(uTextures[nonuniformEXT(pc.src_id)], uSampler),
+                         (vec2(p * 2u) + vec2(0.5, 1.5)) / src_size, float(pc.src_mip)).r;
+  float d11 = textureLod(sampler2D(uTextures[nonuniformEXT(pc.src_id)], uSampler),
+                         (vec2(p * 2u) + vec2(1.5, 1.5)) / src_size, float(pc.src_mip)).r;
+  float m = max(max(d00, d10), max(d01, d11));
+  imageStore(uOut, ivec2(p), vec4(m));
+}

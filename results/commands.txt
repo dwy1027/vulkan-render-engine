@@ -1,0 +1,7 @@
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+cmake --build build -j 4
+./build/vre_tests
+ctest --test-dir build --output-on-failure
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json ./build/vre --headless --frames 4 --width 128 --height 128 --out /tmp/vre_golden --validation
+python3 scripts/compare_images.py --golden assets/golden --candidate /tmp/vre_golden
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json ./build/vre --headless --frames 1 --width 64 --height 64 --out /tmp/vre_rt --validation --rt

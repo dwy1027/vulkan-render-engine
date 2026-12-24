@@ -1,0 +1,45 @@
+# Build
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.spv
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Downloaded assets (keep scripts, not binaries)
+assets/downloaded/
+assets/gltf/
+*.hdr
+*.exr
+
+# Local results scratch
+results/tmp/
+results/headless/*.png
+!results/headless/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Compiled objects
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
