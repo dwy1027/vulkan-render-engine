@@ -249,15 +249,15 @@ void Renderer::upload_scene() {
     gm.vertex_count = uint32_t(scene_.mesh_vertices[i].size());
     gm.index_count = info.index_count;
     gm.bounds = scene_.mesh_bounds[i];
+    VkBufferUsageFlags as_usage =
+        ctx_.caps.ray_query ? VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR : 0;
     gm.vertices = create_buffer(ctx_, alloc_, scene_.mesh_vertices[i].size() * sizeof(Vertex),
                                 VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                                    VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR |
-                                    VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
+                                    VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | as_usage,
                                 false);
     gm.indices = create_buffer(ctx_, alloc_, scene_.mesh_indices[i].size() * sizeof(uint32_t),
                                VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                                   VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR |
-                                   VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
+                                   VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | as_usage,
                                false);
     upload_buffer(ctx_, alloc_, gm.vertices, scene_.mesh_vertices[i].data(), gm.vertices.size);
     upload_buffer(ctx_, alloc_, gm.indices, scene_.mesh_indices[i].data(), gm.indices.size);

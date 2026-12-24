@@ -18,5 +18,7 @@ if [[ -d "$ROOT/assets/golden" ]] && ls "$ROOT/assets/golden"/*.png >/dev/null 2
   python3 "$ROOT/scripts/compare_images.py" \
     --golden "$ROOT/assets/golden" \
     --candidate "$OUT_DIR" \
+    --max-abs 32 \
+    --max-mean 2.0 \
     --report "$ROOT/results/golden_compare.txt"
 fi

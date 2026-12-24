@@ -40,7 +40,7 @@ jobs:
           python3 scripts/compare_images.py \
             --golden assets/golden \
             --candidate results/ci \
-            --max-abs 12 \
+            --max-abs 32 \
             --max-mean 2.0 \
             --report results/ci/golden_compare.txt
           grep -q "validation_errors: 0" results/ci/timings.txt

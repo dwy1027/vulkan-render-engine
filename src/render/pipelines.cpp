@@ -194,7 +194,10 @@ void PipelineLibrary::init(VkDeviceContext& ctx, BindlessHeap& heap, VkFormat hd
 
   VkShaderModule pbr_vs = load("pbr.vert.spv");
   VkShaderModule pbr_fs = load("pbr.frag.spv");
-  VkShaderModule pbr_rt_fs = load("pbr_rt.frag.spv");
+  VkShaderModule pbr_rt_fs = VK_NULL_HANDLE;
+  if (ctx.caps.ray_query) {
+    pbr_rt_fs = load("pbr_rt.frag.spv");
+  }
   VkShaderModule sh_vs = load("shadow.vert.spv");
   VkShaderModule sh_fs = load("shadow.frag.spv");
   VkShaderModule dp_vs = load("depth.vert.spv");
@@ -253,9 +256,12 @@ void PipelineLibrary::init(VkDeviceContext& ctx, BindlessHeap& heap, VkFormat hd
       make_layout(ctx.device, {heap.layout(), compute_image_layout_set1}, 8, VK_SHADER_STAGE_COMPUTE_BIT);
   prefilter = make_compute(ctx.device, pref_layout, pref_cs);
 
-  for (VkShaderModule m : {pbr_vs, pbr_fs, pbr_rt_fs, sh_vs, sh_fs, dp_vs, dp_fs, fs_vs, sky_fs, tm_fs,
-                           fx_fs, cull_cs, hiz_cs, brdf_cs, env_cs, irr_cs, pref_cs}) {
+  for (VkShaderModule m : {pbr_vs, pbr_fs, sh_vs, sh_fs, dp_vs, dp_fs, fs_vs, sky_fs, tm_fs, fx_fs,
+                           cull_cs, hiz_cs, brdf_cs, env_cs, irr_cs, pref_cs}) {
     vkDestroyShaderModule(ctx.device, m, nullptr);
+  }
+  if (pbr_rt_fs) {
+    vkDestroyShaderModule(ctx.device, pbr_rt_fs, nullptr);
   }
 }
 
