@@ -1,0 +1,4 @@
+OK frame_0000.png: max_abs=0 mean_abs=0.0000
+OK frame_0001.png: max_abs=0 mean_abs=0.0000
+OK frame_0002.png: max_abs=0 mean_abs=0.0000
+OK frame_0003.png: max_abs=0 mean_abs=0.0000

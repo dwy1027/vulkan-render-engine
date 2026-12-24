@@ -1,0 +1,19 @@
+device: llvmpipe (LLVM 20.1.2, 256 bits)
+driver: llvmpipe
+frames: 1
+cpu_wall_ms_total: 69.0513
+cpu_wall_ms_last: 69.0505
+gpu_timestamp_ms_last: 66.2982
+note: GPU timestamps on llvmpipe/lavapipe are software rasterizer, not representative
+pass shadow0: 10.072 ms
+pass shadow1: 11.4429 ms
+pass shadow2: 4.92862 ms
+pass shadow3: 1.82673 ms
+pass depth_prepass: 6.32558 ms
+pass cull: 0.921491 ms
+pass pbr: 21.4379 ms
+pass tonemap: 7.12233 ms
+pass fxaa: 2.07642 ms
+pass readback: 0.144309 ms
+validation_errors: 0
+validation_warnings: 0

@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /workspace/build
+Test project /workspace/build
+    Start 1: unit
+1/2 Test #1: unit .............................   Passed    0.00 sec
+    Start 2: vulkan_headless
+2/2 Test #2: vulkan_headless ..................   Passed    0.25 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.25 sec

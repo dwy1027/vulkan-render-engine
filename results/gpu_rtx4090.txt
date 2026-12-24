@@ -1,0 +1,6 @@
+RTX 4090 frame times: not measured
+RTX 4090 ray-query shadows/reflections: not measured
+Windows MSVC build: not measured
+
+This environment has no NVIDIA GPU. Run scripts/run_gpu.sh on the owner machine
+(Windows 11 + WSL2 Ubuntu 24.04, RTX 4090) and commit the output under results/gpu/.

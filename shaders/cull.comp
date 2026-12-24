@@ -1,0 +1,65 @@
+#version 460
+#extension GL_EXT_nonuniform_qualifier : require
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 2, std430) readonly buffer PlaneBuf { vec4 planes[6]; } uPlaneArr[];
+#define uPlanes uPlaneArr[5]
+
+layout(push_constant) uniform PC {
+  uint hiz_id;
+  uint enable_hiz;
+  uint hiz_mips;
+} pc;
+
+bool sphereVisible(vec4 sphere) {
+  for (int i = 0; i < 6; ++i) {
+    vec4 p = uPlanes.planes[i];
+    if (dot(p.xyz, sphere.xyz) + p.w < -sphere.w) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool hizOccluded(vec4 sphere) {
+  if (pc.enable_hiz == 0u) return false;
+  GpuFrame f = uFrame.frame;
+  vec4 clip = f.view_proj * vec4(sphere.xyz, 1.0);
+  if (clip.w <= 0.0) return false;
+  vec3 ndc = clip.xyz / clip.w;
+  // Project radius approximately
+  float radius_ndc = sphere.w / max(clip.w, 1e-3);
+  vec2 uv = ndc.xy * 0.5 + 0.5;
+  float u0 = clamp(uv.x - radius_ndc, 0.0, 1.0);
+  float v0 = clamp(uv.y - radius_ndc, 0.0, 1.0);
+  float u1 = clamp(uv.x + radius_ndc, 0.0, 1.0);
+  float v1 = clamp(uv.y + radius_ndc, 0.0, 1.0);
+  float nearest = clamp(ndc.z - radius_ndc, 0.0, 1.0);
+  float footprint = max((u1 - u0) * f.screen.x, (v1 - v0) * f.screen.y);
+  float mip = clamp(floor(log2(max(footprint, 1.0))), 0.0, float(pc.hiz_mips - 1u));
+  float d = textureLod(sampler2D(uTextures[nonuniformEXT(pc.hiz_id)], uSampler), uv, mip).r;
+  return nearest > d + 1e-4;
+}
+
+void writeCmd(uint slot, GpuMeshInfo mesh, uint instance) {
+  uint base = slot * 5u;
+  uDraw.raw[base + 0u] = mesh.index_count;
+  uDraw.raw[base + 1u] = 1u;
+  uDraw.raw[base + 2u] = mesh.first_index;
+  uDraw.raw[base + 3u] = uint(mesh.vertex_offset);
+  uDraw.raw[base + 4u] = instance;
+}
+
+void main() {
+  uint i = gl_GlobalInvocationID.x;
+  if (i >= uFrame.frame.instance_count) return;
+  GpuInstance inst = uInst.instances[i];
+  if (!sphereVisible(inst.sphere)) return;
+  if (hizOccluded(inst.sphere)) return;
+  uint slot = atomicAdd(uDraw.draw_count, 1u);
+  GpuMeshInfo mesh = uMesh.meshes[inst.mesh];
+  writeCmd(slot, mesh, i);
+}
